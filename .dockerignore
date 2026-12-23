@@ -1,0 +1,29 @@
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Dependencies
+vendor/
+node_modules/
+
+# Logs
+*.log
+logs/
+
+# Docker
+.docker/
+
+# Git
+.git/
+.gitignore
+
+# Env
+.env
+.env.*
+!.env.example

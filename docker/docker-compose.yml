@@ -1,0 +1,59 @@
+services:
+  php:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.php
+    container_name: blog-php
+    env_file:
+      - ../.env
+    volumes:
+      - ../src:/var/www/src:cached
+      - ../public:/var/www/public:cached
+    networks:
+      - blog-network
+    restart: unless-stopped
+
+  nginx:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.nginx
+    container_name: blog-nginx
+    ports:
+      - "80:80"
+    volumes:
+      - ../src:/var/www/src:cached
+      - ../public:/var/www/public:cached
+    depends_on:
+      - php
+    networks:
+      - blog-network
+    restart: unless-stopped
+
+  mysql:
+    image: mysql:8.0
+    container_name: blog-mysql
+    env_file:
+      - ../.env
+    ports:
+      - "3307:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-blog}
+      MYSQL_USER: ${MYSQL_USER:-blog_user}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-blog_password}
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./mysql/my.cnf:/etc/mysql/conf.d/my.cnf:ro
+      - ./mysql/init:/docker-entrypoint-initdb.d:ro
+    networks:
+      - blog-network
+    restart: unless-stopped
+    command: --default-authentication-plugin=caching_sha2_password
+
+networks:
+  blog-network:
+    driver: bridge
+
+volumes:
+  mysql-data:
+    driver: local
