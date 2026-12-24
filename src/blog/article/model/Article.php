@@ -6,17 +6,17 @@ namespace article\model;
 use category\model\Category;
 use shared\type\ArrayType;
 
-class Article
+readonly class Article
 {
     public function __construct(
-        private readonly int $id,
-        private readonly string $image,
-        private readonly string $title,
-        private readonly string $description,
-        private readonly string $text,
+        private int     $id,
+        private string  $image,
+        private string  $title,
+        private string  $description,
+        private ?string $text = null,
         #[ArrayType(Category::class)]
-        private readonly array $categories,
-        private readonly int $views,
+        private array   $categories = [],
+        private int     $views = 0,
     ) {
     }
 

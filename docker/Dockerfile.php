@@ -40,6 +40,9 @@ COPY . .
 
 RUN composer dump-autoload --optimize --no-interaction
 
+# Writable directories for Smarty compiled templates and cache
+RUN mkdir -p /var/www/templates_c /var/www/cache
+
 # Set proper permissions
 RUN chown -R www-data:www-data /var/www
 

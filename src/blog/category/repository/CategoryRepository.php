@@ -24,7 +24,7 @@ final readonly class CategoryRepository
                     COUNT(ac.article_id) AS articles_count
              FROM categories c
              LEFT JOIN article_categories ac ON ac.category_id = c.id
-             GROUP BY c.id,
+             GROUP BY c.id
              ORDER BY c.id',
         );
 
@@ -56,7 +56,7 @@ final readonly class CategoryRepository
         }
 
         $articleRows = $this->database->fetchAll(
-            'SELECT a.id, a.image, a.title, a.description, a.text, a.views
+            'SELECT a.id, a.image, a.title, a.description, a.views
              FROM articles a
              INNER JOIN article_categories ac ON ac.article_id = a.id
              WHERE ac.category_id = :id
@@ -70,7 +70,7 @@ final readonly class CategoryRepository
                 $row->image,
                 $row->title,
                 $row->description,
-                $row->text,
+                null,
                 [],
                 (int) $row->views,
             ),

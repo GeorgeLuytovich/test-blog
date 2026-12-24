@@ -7,8 +7,12 @@ services:
     env_file:
       - ../.env
     volumes:
-      - ../src:/var/www/src:cached
-      - ../public:/var/www/public:cached
+      - /home/kovarling/projects/blog/src:/var/www/src:cached
+      - /home/kovarling/projects/blog/public:/var/www/public:cached
+      - /home/kovarling/projects/blog/composer.json:/var/www/composer.json:cached
+      - /home/kovarling/projects/blog/composer.lock:/var/www/composer.lock:cached
+      - /home/kovarling/projects/blog/vendor:/var/www/vendor:cached
+      - /home/kovarling/projects/blog/templates:/var/www/templates:cached
     networks:
       - blog-network
     restart: unless-stopped
@@ -21,8 +25,9 @@ services:
     ports:
       - "80:80"
     volumes:
-      - ../src:/var/www/src:cached
-      - ../public:/var/www/public:cached
+      - /home/kovarling/projects/blog/src:/var/www/src:cached
+      - /home/kovarling/projects/blog/public:/var/www/public:cached
+      - /home/kovarling/projects/blog/templates:/var/www/templates:cached
     depends_on:
       - php
     networks:

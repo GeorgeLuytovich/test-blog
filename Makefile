@@ -4,9 +4,15 @@ MYSQL_CONTAINER ?= blog-mysql
 MYSQL_DATABASE ?= blog
 MYSQL_ROOT_PASSWORD ?= root
 
-MYSQL_EXEC = docker exec -i -e MYSQL_PWD=$(MYSQL_ROOT_PASSWORD) $(MYSQL_CONTAINER) mysql -uroot $(MYSQL_DATABASE)
+PHP_CONTAINER ?= blog-php
 
-.PHONY: migrate fixtures
+MYSQL_EXEC = docker exec -i -e MYSQL_PWD=$(MYSQL_ROOT_PASSWORD) $(MYSQL_CONTAINER) mysql -uroot $(MYSQL_DATABASE)
+PHP_EXEC = docker exec -i $(PHP_CONTAINER)
+
+.PHONY: install migrate fixtures
+
+install:
+	@$(PHP_EXEC) composer install
 
 migrate:
 	@for file in $$(ls migrations/*.sql 2>/dev/null | sort); do \

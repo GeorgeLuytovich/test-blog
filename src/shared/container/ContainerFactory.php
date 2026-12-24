@@ -4,11 +4,19 @@ declare(strict_types=1);
 namespace shared\container;
 
 use DI\ContainerBuilder;
+use function DI\autowire;
 use Psr\Container\ContainerInterface;
 use shared\connection\Database;
+use shared\routing\RouterInterface;
+use shared\routing\StaticRouter;
+use shared\view\ViewFactory;
+use Smarty\Smarty;
 
 final class ContainerFactory
 {
+    /**
+     * @throws \Exception
+     */
     public static function create(): ContainerInterface
     {
         $builder = new ContainerBuilder();
@@ -21,6 +29,8 @@ final class ContainerFactory
                 self::env('DB_PASSWORD', 'blog_password'),
                 self::env('DB_NAME', 'blog'),
             ),
+            RouterInterface::class => autowire(StaticRouter::class),
+            Smarty::class => static fn(): Smarty => ViewFactory::create(),
         ]);
 
         return $builder->build();

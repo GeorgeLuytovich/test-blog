@@ -7,17 +7,17 @@ namespace category\model;
 use article\model\Article;
 use shared\type\ArrayType;
 
-class Category
+readonly class Category
 {
     public function __construct(
-        private readonly int $id,
-        private readonly string $name,
-        private readonly string $description,
-        private readonly \DateTimeImmutable $createdAt,
-        private readonly \DateTimeImmutable $updatedAt,
+        private int                $id,
+        private string             $name,
+        private string             $description,
+        private \DateTimeImmutable $createdAt,
+        private \DateTimeImmutable $updatedAt,
         #[ArrayType(Article::class)]
-        private readonly array $articles = [],
-        private readonly int $articlesCount = 0,
+        private array              $articles = [],
+        private int                $articlesCount = 0,
     ) {
     }
 
