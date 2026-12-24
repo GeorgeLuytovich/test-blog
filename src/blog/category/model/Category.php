@@ -17,6 +17,7 @@ class Category
         private readonly \DateTimeImmutable $updatedAt,
         #[ArrayType(Article::class)]
         private readonly array $articles = [],
+        private readonly int $articlesCount = 0,
     ) {
     }
 
@@ -48,5 +49,10 @@ class Category
     public function getArticles(): array
     {
         return $this->articles;
+    }
+
+    public function getArticlesCount(): int
+    {
+        return $this->articlesCount;
     }
 }

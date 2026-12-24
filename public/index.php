@@ -12,3 +12,5 @@ $container = ContainerFactory::create();
 $database = $container->get(Database::class);
 
 var_dump($database->isConnected());
+
+exit;
