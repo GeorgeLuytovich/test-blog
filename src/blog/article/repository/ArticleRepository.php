@@ -6,6 +6,7 @@ namespace article\repository;
 use article\model\Article;
 use category\model\Category;
 use shared\connection\Database;
+use shared\type\ArrayType;
 
 final readonly class ArticleRepository
 {
@@ -17,7 +18,7 @@ final readonly class ArticleRepository
     public function getByIdWithCategories(int $id): ?Article
     {
         $article = $this->database->fetchOne(
-            'SELECT id, image, title, description, text, views
+            'SELECT id, image, title, description, text, views, created_at
              FROM articles
              WHERE id = :id',
             ['id' => $id],
@@ -52,6 +53,7 @@ final readonly class ArticleRepository
             $article->image,
             $article->title,
             $article->description,
+            new \DateTimeImmutable($article->created_at),
             $article->text,
             $categories,
             (int) $article->views,
@@ -68,5 +70,45 @@ final readonly class ArticleRepository
         );
 
         return $statement->rowCount() > 0;
+    }
+
+    #[ArrayType(Article::class)]
+    public function getSimilarArticles(int $id, int $limit = 3): array
+    {
+        $rows = $this->database->fetchAll(
+            'SELECT a.id, a.image, a.title, a.description, a.views, a.created_at, s.shared_categories
+            FROM (
+                SELECT ac_other.article_id, COUNT(*) AS shared_categories
+                FROM article_categories ac_source
+                INNER JOIN article_categories ac_other
+                        ON ac_other.category_id = ac_source.category_id
+                       AND ac_other.article_id <> ac_source.article_id
+                WHERE ac_source.article_id = :id
+                GROUP BY ac_other.article_id
+            ) s
+            INNER JOIN articles a ON a.id = s.article_id
+            ORDER BY s.shared_categories DESC, a.created_at DESC, a.id DESC
+            LIMIT :limit',
+            [
+                'id' => $id,
+                'limit' => max(0, $limit),
+            ],
+        );
+
+        return array_map($this->mapArticle(...), $rows);
+    }
+
+    private function mapArticle(object $row): Article
+    {
+        return new Article(
+            (int) $row->id,
+            $row->image,
+            $row->title,
+            $row->description,
+            new \DateTimeImmutable($row->created_at),
+            null,
+            [],
+            (int) $row->views,
+        );
     }
 }

@@ -24,6 +24,11 @@ final readonly class StaticRouter implements RouterInterface
         $resource = $segments[0] ?? '';
         $id = $segments[1] ?? null;
 
+        // Root path shows the category list
+        if ($resource === '') {
+            return $this->categoryController->getAllCategories(...);
+        }
+
         return match ($resource) {
             'articles' => $this->articleRoute($id),
             'categories' => $this->categoryRoute($id),

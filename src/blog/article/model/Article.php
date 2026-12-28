@@ -9,14 +9,15 @@ use shared\type\ArrayType;
 readonly class Article
 {
     public function __construct(
-        private int     $id,
-        private string  $image,
-        private string  $title,
-        private string  $description,
-        private ?string $text = null,
+        private int                $id,
+        private string             $image,
+        private string             $title,
+        private string             $description,
+        private \DateTimeImmutable $createdAt,
+        private ?string            $text = null,
         #[ArrayType(Category::class)]
-        private array   $categories = [],
-        private int     $views = 0,
+        private array              $categories = [],
+        private int                $views = 0,
     ) {
     }
 
@@ -38,6 +39,11 @@ readonly class Article
     public function getDescription(): string
     {
         return $this->description;
+    }
+
+    public function getCreatedAt(): \DateTimeImmutable
+    {
+        return $this->createdAt;
     }
 
     public function getText(): string
